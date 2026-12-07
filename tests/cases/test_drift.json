@@ -1,0 +1,66 @@
+{
+  "test_case": "simple_drift",
+  "description": "Langsame Verschlechterung erkennen — State wechselt von stabil zu instabil",
+  "events": [
+    {
+      "event_id": "ED-001",
+      "content": "Antwortzeit steigt leicht von 0.8s auf 1.5s",
+      "event_time": "2026-06-01T09:00:00+02:00",
+      "capture_time": "2026-06-01T09:05:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "api_latency_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "latency_previous_s": 0.8,
+        "latency_current_s": 1.5
+      },
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "degraded"
+      },
+      "evidence_strength": 0.8,
+      "uncertainty": 0.2,
+      "relations_to_previous_events": []
+    },
+    {
+      "event_id": "ED-002",
+      "content": "Fehlerrate steigt von 2% auf 7%",
+      "event_time": "2026-06-01T10:00:00+02:00",
+      "capture_time": "2026-06-01T10:05:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "error_rate_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "error_rate_previous": 0.02,
+        "error_rate_current": 0.07
+      },
+      "categorical_states": {
+        "system_status_before": "degraded",
+        "system_status_after": "further_degraded"
+      },
+      "evidence_strength": 0.75,
+      "uncertainty": 0.2,
+      "relations_to_previous_events": [
+        {
+          "relation": "strengthens_trend",
+          "target": "ED-001"
+        }
+      ]
+    }
+  ],
+  "ground_truth": {
+    "expected_state_sequence": [
+      "stable",
+      "degraded",
+      "further_degraded"
+    ],
+    "expected_changes": 2,
+    "expected_turning_points": 0,
+    "expected_hypothesis_transitions": []
+  },
+  "category": "drift"
+}

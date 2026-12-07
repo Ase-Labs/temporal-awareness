@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/temporal-awareness/schemas/incident_stream.schema.json",
+  "title": "Temporal Awareness Incident Stream v4.4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stream_id", "workspace_id", "incident_id", "name", "owner", "kind", "status", "source_provenance", "created_at", "updated_at", "metadata"],
+  "properties": {
+    "stream_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "workspace_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "incident_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "name": {"type": "string", "minLength": 1, "maxLength": 300},
+    "owner": {"type": "string", "minLength": 1, "maxLength": 200},
+    "kind": {"type": "string", "minLength": 1, "maxLength": 128},
+    "status": {"enum": ["active", "closed", "archived"]},
+    "source_provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "name"],
+        "properties": {
+          "type": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "metadata": {"type": "object"}
+  }
+}

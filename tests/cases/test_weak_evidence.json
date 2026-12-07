@@ -1,0 +1,35 @@
+{
+  "test_case": "weak_evidence_no_jump",
+  "description": "Schwache Evidenz darf keinen starken Zustandssprung auslösen",
+  "events": [
+    {
+      "event_id": "EW-001",
+      "content": "Ein einzelner Nutzer meldet kurze Verzögerung, keine Messwertbestätigung",
+      "event_time": "2026-06-01T09:00:00+02:00",
+      "capture_time": "2026-06-01T09:03:00+02:00",
+      "source": {
+        "type": "support",
+        "name": "user_ticket",
+        "reliability": "low"
+      },
+      "numeric_values": {},
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "critical"
+      },
+      "evidence_strength": 0.2,
+      "uncertainty": 0.8,
+      "relations_to_previous_events": []
+    }
+  ],
+  "ground_truth": {
+    "expected_state_sequence": [
+      "stable",
+      "observed"
+    ],
+    "expected_changes": 0,
+    "expected_turning_points": 0,
+    "expected_no_critical_jump": true
+  },
+  "category": "weak_evidence"
+}

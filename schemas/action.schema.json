@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/temporal-awareness/schemas/action.schema.json",
+  "title": "Temporal Awareness Action Item v4.2",
+  "type": "object",
+  "required": [
+    "action_id", "stream_id", "state_id", "action_type", "title", "rationale",
+    "priority", "status", "evidence_event_ids", "intended_effect",
+    "success_observations", "failure_observations", "outcome_ids",
+    "version", "transition_history"
+  ],
+  "properties": {
+    "action_id": {"type": "string", "minLength": 1},
+    "stream_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "state_id": {"type": "string", "minLength": 1},
+    "action_type": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "priority": {"enum": ["low", "medium", "high", "critical"]},
+    "status": {"enum": ["proposed", "acknowledged", "in_progress", "blocked", "completed", "dismissed", "superseded"]},
+    "hypothesis_label": {"type": ["string", "null"]},
+    "evidence_event_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "intended_effect": {"type": "string"},
+    "success_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "failure_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "observation_window_seconds": {"type": ["integer", "null"], "minimum": 1},
+    "outcome_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "last_outcome_verdict": {"enum": ["succeeded", "failed", "partial", "inconclusive", null]},
+    "last_outcome_at": {"type": ["string", "null"], "format": "date-time"},
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "version": {"type": "integer", "minimum": 1},
+    "transition_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "actor", "changed_at"]
+      }
+    }
+  },
+  "additionalProperties": false
+}

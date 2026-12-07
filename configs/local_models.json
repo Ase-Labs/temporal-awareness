@@ -1,0 +1,49 @@
+{
+  "models": {
+    "granite_4_1_30b": {
+      "provider": "llamacpp_openai",
+      "base_url": "http://127.0.0.1:8081/v1",
+      "display_name": "Local Granite-compatible model via llama.cpp",
+      "model": "granite_4_1_30b",
+      "model_path": "<SET_GRANITE_MODEL_PATH>",
+      "context_size": 16384,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 900,
+      "timeout_s": 600,
+      "hardware": "<OPTIONAL_GPU_CONFIGURATION>",
+      "server_port": 8081,
+      "notes": "Portable example. Set a local path outside the repository and do not commit model files or customer data."
+    },
+    "llama33_coder_70b": {
+      "provider": "llamacpp_openai",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "display_name": "Local Llama-compatible model via llama.cpp",
+      "model": "llama33_coder_70b",
+      "model_path": "<SET_LLAMA_MODEL_PATH>",
+      "context_size": 16384,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 900,
+      "timeout_s": 900,
+      "hardware": "<OPTIONAL_GPU_CONFIGURATION>",
+      "server_port": 8080,
+      "notes": "Portable example. Set a local path outside the repository."
+    },
+    "qwen_122b_q4": {
+      "provider": "llamacpp_openai",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "display_name": "Local Qwen-compatible model via llama.cpp",
+      "model": "qwen_122b_q4",
+      "model_path": "<SET_QWEN_MODEL_PATH>",
+      "context_size": 16384,
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 900,
+      "timeout_s": 900,
+      "hardware": "<OPTIONAL_GPU_CONFIGURATION>",
+      "server_port": 8080,
+      "notes": "Optional comparison profile. Model choice and license are the operator's responsibility."
+    }
+  }
+}

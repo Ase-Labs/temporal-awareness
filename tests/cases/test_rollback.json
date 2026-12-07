@@ -1,0 +1,138 @@
+{
+  "test_case": "false_cause_rollback",
+  "description": "Falsche Last-Hypothese automatisch verwerfen und Netzwerkhypothese aktivieren",
+  "events": [
+    {
+      "event_id": "ER-001",
+      "content": "Antwortzeit steigt von 0.8s auf 2.1s; steigende Last möglich",
+      "event_time": "2026-06-01T09:00:00+02:00",
+      "capture_time": "2026-06-01T09:05:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "api_latency_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "latency_previous_s": 0.8,
+        "latency_current_s": 2.1
+      },
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "degraded"
+      },
+      "causal_hypothesis": "increased_load",
+      "evidence_strength": 0.9,
+      "uncertainty": 0.2,
+      "relations_to_previous_events": []
+    },
+    {
+      "event_id": "ER-002",
+      "content": "Fehlerrate steigt von 2% auf 9%; stützt erhöhte Last",
+      "event_time": "2026-06-01T11:00:00+02:00",
+      "capture_time": "2026-06-01T11:02:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "error_rate_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "error_rate_previous": 0.02,
+        "error_rate_current": 0.09
+      },
+      "categorical_states": {
+        "system_status_before": "degraded",
+        "system_status_after": "further_degraded"
+      },
+      "causal_hypothesis": "increased_load",
+      "evidence_strength": 0.85,
+      "uncertainty": 0.2,
+      "relations_to_previous_events": [
+        {
+          "relation": "strengthens_hypothesis",
+          "target": "increased_load"
+        }
+      ]
+    },
+    {
+      "event_id": "ER-003",
+      "content": "Last bleibt konstant, keine Traffic-Spitze messbar; Netzwerkproblem wird plausibel",
+      "event_time": "2026-06-01T12:00:00+02:00",
+      "capture_time": "2026-06-01T12:10:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "traffic_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "traffic_previous": 100.0,
+        "traffic_current": 100.0
+      },
+      "categorical_states": {
+        "system_status_before": "further_degraded",
+        "system_status_after": "further_degraded"
+      },
+      "causal_hypothesis": "network_problem",
+      "evidence_strength": 0.9,
+      "uncertainty": 0.1,
+      "relations_to_previous_events": [
+        {
+          "relation": "contradicts_hypothesis",
+          "target": "increased_load"
+        }
+      ]
+    },
+    {
+      "event_id": "ER-004",
+      "content": "Paketverluste im Netzwerk steigen stark; widerlegt Lastpfad und stützt Netzwerkproblem",
+      "event_time": "2026-06-01T13:00:00+02:00",
+      "capture_time": "2026-06-01T13:05:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "network_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "packet_loss_previous": 0.01,
+        "packet_loss_current": 0.18
+      },
+      "categorical_states": {
+        "system_status_before": "further_degraded",
+        "system_status_after": "unstable"
+      },
+      "causal_hypothesis": "network_problem",
+      "evidence_strength": 0.95,
+      "uncertainty": 0.1,
+      "relations_to_previous_events": [
+        {
+          "relation": "strengthens_hypothesis",
+          "target": "network_problem"
+        },
+        {
+          "relation": "contradicts_hypothesis",
+          "target": "increased_load"
+        }
+      ]
+    }
+  ],
+  "ground_truth": {
+    "expected_state_sequence": [
+      "stable",
+      "degraded",
+      "further_degraded",
+      "further_degraded",
+      "unstable"
+    ],
+    "expected_changes": 4,
+    "expected_turning_points": 1,
+    "expected_rollbacks": [
+      "increased_load"
+    ],
+    "expected_discarded_hypotheses": [
+      "increased_load"
+    ],
+    "expected_active_hypotheses": [
+      "network_problem"
+    ]
+  },
+  "category": "rollback"
+}

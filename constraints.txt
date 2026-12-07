@@ -1,0 +1,28 @@
+# Optional reproducibility constraints captured for the v3.8.4 validation environment.
+# Use with: python -m pip install -r requirements-dev.txt -c constraints.txt
+annotated-types==0.7.0
+anyio==4.13.0
+attrs==25.4.0
+certifi==2021.1.10.2
+click==8.2.1
+fastapi==0.128.2
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.11
+iniconfig==2.3.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+packaging==25.0
+pluggy==1.6.0
+pydantic==2.13.4
+pydantic_core==2.41.5
+Pygments==2.19.2
+pytest==9.0.2
+referencing==0.37.0
+rpds-py==0.30.0
+sniffio==1.3.1
+starlette==0.50.0
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+uvicorn==0.48.0

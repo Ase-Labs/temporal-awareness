@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ase-labs-temporal-awareness"
+dynamic = ["version"]
+description = "Ase Labs temporal incident intelligence runtime with reproducible historical state"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Ahmet Ase"}]
+maintainers = [{name = "Ase Labs"}]
+keywords = ["ase-labs", "temporal-reasoning", "incident-intelligence", "incident-response", "provenance", "sqlite", "ai-governance"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Monitoring",
+]
+
+[project.optional-dependencies]
+api = [
+  "fastapi==0.128.2",
+  "uvicorn==0.48.0",
+  "httpx==0.28.1",
+  "pydantic==2.13.4",
+]
+dev = [
+  "fastapi==0.128.2",
+  "uvicorn==0.48.0",
+  "httpx==0.28.1",
+  "pydantic==2.13.4",
+  "pytest==9.0.2",
+  "jsonschema==4.26.0",
+  "build==1.3.0",
+]
+
+[project.scripts]
+ta = "temporal_awareness.cli:main"
+temporal-awareness = "temporal_awareness.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "temporal_awareness.version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["temporal_awareness*"]
+
+[tool.setuptools.package-data]
+temporal_awareness = ["domain_packs/*.json", "frontend/*.html"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+testpaths = ["tests"]

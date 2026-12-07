@@ -1,0 +1,28 @@
+# Python/runtime artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments / local env
+.venv/
+venv/
+.env
+
+# Local databases and generated runtime data
+*.db
+*.sqlite
+*.sqlite3
+data/*.json
+data/*.db
+data/reports/
+!data/.gitkeep
+
+# OS/editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

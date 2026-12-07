@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/temporal-awareness/schemas/domain_package_binding.schema.json",
+  "title": "Temporal Awareness Incident Domain Package Binding v4.4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["package_id", "version", "content_hash", "payload"],
+  "properties": {
+    "package_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "version": {"type": "string", "minLength": 1, "maxLength": 100},
+    "content_hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "payload": {"type": "object"}
+  }
+}

@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ase Labs Temporal Awareness v4.4.1 — Public Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #374151;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --line: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #0f172a, #111827);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    h1 { margin: 0 0 .35rem; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); margin: 0; line-height: 1.45; }
+    main { padding: 1rem; display: grid; gap: 1rem; }
+    .toolbar, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .toolbar { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: .75rem; align-items: end; }
+    .primary-actions, .secondary-actions { grid-column: 1 / -1; display: grid; gap: .75rem; }
+    .primary-actions { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+    .secondary-actions { grid-template-columns: repeat(5, minmax(140px, 1fr)); }
+    label { display: block; color: var(--muted); font-size: .85rem; margin-bottom: .35rem; }
+    input, textarea, select, button {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem .75rem;
+      background: #0b1220;
+      color: var(--text);
+    }
+    button { cursor: pointer; font-weight: 700; background: #082f49; border-color: #075985; }
+    button:hover { background: #0c4a6e; }
+    .secondary { background: #1f2937; border-color: var(--border); }
+    .danger { background: #451a1a; border-color: #7f1d1d; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr .85fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: .8rem; }
+    .metric strong { display: block; font-size: 1.1rem; margin-top: .25rem; }
+    .timeline-ui { display: grid; gap: .75rem; }
+    .timeline-lane {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: .75rem;
+      align-items: stretch;
+    }
+    .lane-title {
+      color: var(--muted);
+      font-weight: 700;
+      padding-top: .6rem;
+      border-right: 1px solid var(--border);
+    }
+    .lane-track {
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1220;
+      position: relative;
+      padding: .5rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .node {
+      display: inline-block;
+      vertical-align: top;
+      min-width: 210px;
+      max-width: 260px;
+      margin-right: .5rem;
+      padding: .55rem .65rem;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #111827;
+      white-space: normal;
+      font-size: .86rem;
+      line-height: 1.35;
+    }
+    .node .id { color: var(--accent); font-weight: 700; }
+    .node .time { color: var(--muted); font-size: .78rem; }
+    .node.event { border-color: #2563eb; }
+    .node.capture { border-color: #0ea5e9; }
+    .node.state { border-color: #a855f7; }
+    .node.hypothesis { border-color: #22c55e; }
+    .node.rollback { border-color: var(--bad); }
+    .node.action { border-color: #f97316; }
+    .node.outcome { border-color: #14b8a6; }
+    .node.observation { border-color: #eab308; }
+    .node.future { border-color: var(--warn); }
+    .empty { color: var(--muted); padding: .9rem; }
+    .answer { border-left: 4px solid var(--accent); padding-left: .75rem; color: var(--text); line-height: 1.5; }
+    pre {
+      margin: 0;
+      max-height: 420px;
+      overflow: auto;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem;
+      color: #dbeafe;
+    }
+    .small { color: var(--muted); font-size: .85rem; }
+    .status-ok { color: var(--good); }
+    .status-warn { color: var(--warn); }
+    .status-bad { color: var(--bad); }
+    .status-line { margin: .4rem 0 .9rem; color: var(--muted); font-size: .9rem; }
+    .action-list { display: grid; gap: .75rem; }
+    .action-card { border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 10px; padding: .85rem; background: #0b1220; }
+    .action-card[data-priority="critical"] { border-left-color: var(--bad); }
+    .action-card[data-priority="high"] { border-left-color: var(--warn); }
+    .action-card[data-status="completed"] { border-left-color: var(--good); opacity: .82; }
+    .action-card[data-status="dismissed"], .action-card[data-status="superseded"] { opacity: .58; }
+    .action-head { display: flex; justify-content: space-between; gap: .75rem; align-items: start; }
+    .action-head strong { line-height: 1.35; }
+    .action-meta { color: var(--muted); font-size: .8rem; margin: .35rem 0; }
+    .action-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; }
+    .action-controls button { width: auto; padding: .4rem .65rem; font-size: .8rem; }
+    .workspace-actions { display: grid; grid-template-columns: repeat(6, minmax(140px, 1fr)); gap: .6rem; margin-top: .8rem; }
+    .context-strip { margin-top: .8rem; padding: .75rem; border: 1px solid var(--border); border-radius: 10px; background: #0b1220; line-height: 1.5; }
+    .stream-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .7rem; margin-top: .75rem; }
+    .stream-card { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 9px; padding: .75rem; background: #0b1220; }
+    .stream-card.active { border-left-color: var(--good); }
+    .stream-card button { margin-top: .55rem; padding: .45rem .6rem; }
+    .binding-ok { color: var(--good); }
+    .binding-drift { color: var(--warn); }
+    .brand-row { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; margin-bottom: .7rem; }
+    .ase-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #07111f; font-weight: 900; letter-spacing: .05em; }
+    .brand-name { font-size: .92rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .edition-chip { border: 1px solid var(--border); border-radius: 999px; padding: .25rem .6rem; color: var(--muted); font-size: .78rem; }
+    footer { color: var(--muted); text-align: center; padding: 1rem 1.2rem 2rem; font-size: .8rem; }
+    @media (max-width: 960px) {
+      .toolbar, .grid-2, .grid-3, .primary-actions, .secondary-actions, .workspace-actions { grid-template-columns: 1fr; }
+      .timeline-lane { grid-template-columns: 1fr; }
+      .lane-title { border-right: 0; border-bottom: 1px solid var(--border); padding-bottom: .25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row"><span class="ase-mark">ASE</span><span class="brand-name">Ase Labs</span><span class="edition-chip">Public Demo</span></div>
+    <h1>Temporal Awareness v4.4.1 — Timeline UI</h1>
+    <p class="subtitle">Temporal Incident Intelligence: Was war wann tatsächlich bekannt, welche Hypothesen galten und wodurch änderten sie sich?</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Incident Workspace Runtime">
+      <h2>Incident Workspace Runtime</h2>
+      <p class="small">Ein Workspace bündelt Vorgänge. Jeder Incident besitzt eine unveränderlich gebundene Domain-Semantik und kann mehrere fachlich getrennte Streams mit eigener Ownership und Quellenherkunft führen.</p>
+      <div class="grid-3">
+        <div><label for="workspaceId">Workspace-ID</label><input id="workspaceId" value="workspace-demo" maxlength="128" /></div>
+        <div><label for="workspaceName">Workspace-Name</label><input id="workspaceName" value="Runtime Operations" maxlength="200" /></div>
+        <div><label for="workspaceOwner">Workspace-Owner</label><input id="workspaceOwner" value="operations" maxlength="200" /></div>
+        <div><label for="incidentId">Incident-ID</label><input id="incidentId" value="incident-demo" maxlength="128" /></div>
+        <div><label for="incidentTitle">Incident-Titel</label><input id="incidentTitle" value="Antwortzeit und Stabilität" maxlength="300" /></div>
+        <div><label for="incidentOwner">Incident-Owner</label><input id="incidentOwner" value="incident-lead" maxlength="200" /></div>
+        <div><label for="incidentSeverity">Schweregrad</label><select id="incidentSeverity"><option>low</option><option selected>medium</option><option>high</option><option>critical</option></select></div>
+        <div><label for="streamId">Stream-ID</label><input id="streamId" value="incident-demo" maxlength="128" /></div>
+        <div><label for="streamName">Stream-Name</label><input id="streamName" value="Primäre Laufzeitbeobachtung" maxlength="300" /></div>
+        <div><label for="streamOwner">Stream-Owner</label><input id="streamOwner" value="runtime-team" maxlength="200" /></div>
+        <div><label for="streamKind">Stream-Art</label><input id="streamKind" value="primary" maxlength="128" /></div>
+        <div><label for="sourceType">Quellentyp</label><input id="sourceType" value="monitoring" maxlength="128" /></div>
+        <div><label for="sourceName">Quellenname</label><input id="sourceName" value="runtime_ui" maxlength="200" /></div>
+      </div>
+      <div class="workspace-actions">
+        <button onclick="createWorkspace()">Workspace anlegen</button>
+        <button onclick="createIncident()">Incident anlegen</button>
+        <button onclick="createIncidentStream()">Stream anlegen</button>
+        <button class="secondary" onclick="loadStreamContext()">Kontext laden</button>
+        <button class="secondary" onclick="loadIncidentRuntime()">Incident-Zustand</button>
+        <button class="secondary" onclick="loadIncidentTimeline()">Incident-Timeline</button>
+      </div>
+      <div id="workspaceContext" class="context-strip">Noch kein Vorgangskontext geladen.</div>
+      <div id="incidentStreamCards" class="stream-cards"></div>
+    </section>
+
+    <section class="toolbar" aria-label="Timeline controls">
+      <div>
+        <label for="apiKey">API-Key (nur falls am Server aktiviert)</label>
+        <input id="apiKey" type="password" autocomplete="off" placeholder="optional" />
+      </div>
+      <div>
+        <label for="apiRole">API-Rolle (falls RBAC aktiviert)</label>
+        <select id="apiRole">
+          <option value="writer" selected>writer</option>
+          <option value="reader">reader</option>
+          <option value="admin">admin</option>
+        </select>
+      </div>
+      <div>
+        <label for="analysisTime">Analysezeitpunkt</label>
+        <input id="analysisTime" value="2026-06-01T13:05:00+02:00" />
+      </div>
+      <div>
+        <label for="question">Frage</label>
+        <input id="question" value="Was war zu diesem Zeitpunkt bekannt und welche Ursache gilt?" />
+      </div>
+      <div class="primary-actions" aria-label="Checkpoint-Aktionen">
+        <button id="analyzeButton" onclick="runCheckpoint(false)">Checkpoint analysieren</button>
+        <button id="saveButton" onclick="runCheckpoint(true)">Checkpoint speichern</button>
+      </div>
+      <div class="secondary-actions" aria-label="Hilfsaktionen">
+        <button class="secondary" onclick="loadHealth()">Health laden</button>
+        <button class="secondary" onclick="loadTimeline()">Timeline laden</button>
+        <button class="secondary" onclick="tickObservationController()">Beobachtungen aktualisieren</button>
+        <button class="secondary" onclick="importSampleRollbackEvents()">Demo-Rollback importieren</button>
+        <button class="danger" onclick="clearScreenOnly()">Nur Anzeige leeren</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Event aufnehmen</h2>
+      <p class="small">JSON-Event direkt in den ausgewählten Incident-Stream schreiben. Der Stream wird hier automatisch gesetzt und serverseitig validiert.</p>
+      <textarea id="eventJson" rows="9">{
+  "event_id": "INC-001",
+  "content": "Antwortzeit steigt auf 2.1 Sekunden.",
+  "event_time": "2026-06-01T09:00:00+02:00",
+  "capture_time": "2026-06-01T09:05:00+02:00",
+  "source": {"type": "monitoring", "name": "runtime_ui", "reliability": "high"},
+  "relations_to_previous_events": [],
+  "evidence_strength": 0.8,
+  "uncertainty": 0.15,
+  "causal_hypothesis": "increased_load"
+}</textarea>
+      <div style="margin-top:.75rem"><button onclick="saveEvent()">Event persistent speichern</button></div>
+    </section>
+
+    <section class="grid-3">
+      <div class="metric">Health<strong id="healthStatus">-</strong><span class="small" id="healthVersion">-</span></div>
+      <div class="metric">Events<strong id="eventCount">0</strong><span class="small">Ledger-Einträge</span></div>
+      <div class="metric">States / Rollbacks / Actions / Outcomes / Beobachtungen<strong id="stateRollbackCount">0 / 0 / 0 / 0 / 0</strong><span class="small">persistierte Analyse- und Handlungsspuren</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Operative Maßnahmen</h2>
+      <p class="small">Vorschläge werden aus dem gespeicherten Temporal State abgeleitet. Jede Maßnahme beschreibt beabsichtigte Wirkung sowie Erfolgs- und Fehlsignale.</p>
+      <div id="actionList" class="action-list"><div class="empty">Noch keine Maßnahmen geladen.</div></div>
+    </section>
+
+    <section class="panel" id="outcomeRecorder">
+      <h2>Maßnahmenergebnis aufnehmen</h2>
+      <p class="small">Ein Ergebnis ist ein neues Faktenereignis. Es wird mit der ausgewählten Maßnahme verbunden, bewertet und führt den Temporal State atomar fort.</p>
+      <div class="grid-3">
+        <div><label for="outcomeActionId">Ausgewählte Maßnahme</label><input id="outcomeActionId" readonly placeholder="In einer Maßnahme Ergebnis wählen" /></div>
+        <div><label for="outcomeActionVersion">Erwartete Version</label><input id="outcomeActionVersion" readonly /></div>
+        <div><label for="declaredVerdict">Manuelles Urteil</label><select id="declaredVerdict"><option value="">Automatisch aus Fakten</option><option value="succeeded">Erfolgreich</option><option value="failed">Fehlgeschlagen</option><option value="partial">Teilweise</option><option value="inconclusive">Nicht eindeutig</option></select></div>
+      </div>
+      <label for="outcomeEventJson" style="margin-top:.75rem">Faktisches Ergebnisereignis</label>
+      <textarea id="outcomeEventJson" rows="10">{
+  "event_id": "OUTCOME-001",
+  "content": "Paketverlust behoben; Netzwerkmetriken normal; Dienst wieder stabil.",
+  "event_time": "2026-06-01T13:20:00+02:00",
+  "capture_time": "2026-06-01T13:21:00+02:00",
+  "source": {"type": "monitoring", "name": "runtime_ui", "reliability": "high"},
+  "relations_to_previous_events": [],
+  "evidence_strength": 0.95,
+  "uncertainty": 0.05,
+  "observation_types": ["packet_loss_normal", "network_metrics_normal"],
+  "categorical_states": {"system_status_before": "unstable", "system_status_after": "recovered"}
+}</textarea>
+      <div style="margin-top:.75rem"><button onclick="recordActionOutcome()">Ergebnis speichern und Zustand fortführen</button></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Timeline-Lanes</h2>
+        <div id="timelineViewMode" class="status-line">Ansicht: noch keine Timeline geladen</div>
+        <div id="timelineUi" class="timeline-ui">
+          <div class="empty">Noch keine Timeline geladen.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Checkpoint-Antwort</h2>
+        <div id="checkpointAnswer" class="answer">Noch kein Checkpoint ausgeführt.</div>
+        <div id="checkpointPersistStatus" class="status-line">Persistenz: noch nicht ausgeführt</div>
+        <h3>Used / Excluded Events</h3>
+        <pre id="eventVisibility">-</pre>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Raw JSON</h2>
+      <pre id="rawJson">-</pre>
+    </section>
+  </main>
+  <footer>Ase Labs · Temporal Awareness · Public Demo · v4.4.1 · © 2026 Ahmet Ase</footer>
+
+  <script>
+    const sampleRollbackEvents = [
+      {
+        event_id: "UI-RB-001",
+        content: "Antwortzeit steigt von 0.8s auf 2.1s; steigende Last möglich.",
+        event_time: "2026-06-01T09:00:00+02:00",
+        capture_time: "2026-06-01T09:05:00+02:00",
+        source: {type: "monitoring", name: "ui_demo", reliability: "high"},
+        numeric_values: {latency_previous_s: 0.8, latency_current_s: 2.1},
+        categorical_states: {system_status_before: "stable", system_status_after: "degraded"},
+        evidence_strength: 0.72,
+        uncertainty: 0.24,
+        relations_to_previous_events: [],
+        causal_hypothesis: "increased_load"
+      },
+      {
+        event_id: "UI-RB-002",
+        content: "Fehlerrate steigt von 2% auf 9%; stützt zunächst erhöhte Last.",
+        event_time: "2026-06-01T11:00:00+02:00",
+        capture_time: "2026-06-01T11:02:00+02:00",
+        source: {type: "monitoring", name: "ui_demo", reliability: "high"},
+        numeric_values: {error_rate_previous: 0.02, error_rate_current: 0.09},
+        categorical_states: {system_status_before: "degraded", system_status_after: "further_degraded"},
+        evidence_strength: 0.78,
+        uncertainty: 0.18,
+        relations_to_previous_events: [],
+        causal_hypothesis: "increased_load"
+      },
+      {
+        event_id: "UI-RB-003",
+        content: "Last bleibt konstant, keine Traffic-Spitze messbar; Netzwerkproblem wird plausibel.",
+        event_time: "2026-06-01T12:00:00+02:00",
+        capture_time: "2026-06-01T12:10:00+02:00",
+        source: {type: "monitoring", name: "ui_demo", reliability: "high"},
+        numeric_values: {traffic_previous: 100, traffic_current: 100},
+        categorical_states: {system_status_before: "further_degraded", system_status_after: "further_degraded"},
+        evidence_strength: 0.82,
+        uncertainty: 0.14,
+        relations_to_previous_events: [],
+        causal_hypothesis: "network_problem"
+      },
+      {
+        event_id: "UI-RB-004",
+        content: "Paketverluste im Netzwerk steigen stark; widerlegt Lastpfad und stützt Netzwerkproblem.",
+        event_time: "2026-06-01T13:00:00+02:00",
+        capture_time: "2026-06-01T13:05:00+02:00",
+        source: {type: "monitoring", name: "ui_demo", reliability: "high"},
+        numeric_values: {packet_loss_previous: 0.01, packet_loss_current: 0.18},
+        categorical_states: {system_status_before: "further_degraded", system_status_after: "unstable"},
+        evidence_strength: 0.9,
+        uncertainty: 0.08,
+        relations_to_previous_events: [],
+        causal_hypothesis: "network_problem"
+      }
+    ];
+
+    function byTime(a, b, field) { return String(a[field] || "").localeCompare(String(b[field] || "")); }
+    function node(kind, id, time, body) {
+      return `<div class="node ${kind}"><div class="id">${escapeHtml(id || "-")}</div><div class="time">${escapeHtml(time || "-")}</div><div>${escapeHtml(body || "-")}</div></div>`;
+    }
+    function lane(title, html) {
+      return `<div class="timeline-lane"><div class="lane-title">${title}</div><div class="lane-track">${html || '<div class="empty">Keine Einträge</div>'}</div></div>`;
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char]));
+    }
+    function renderTimeline(data) {
+      const events = [...(data.events || [])].sort((a,b) => byTime(a,b,"event_time"));
+      const captures = [...(data.events || [])].sort((a,b) => byTime(a,b,"capture_time"));
+      const states = data.states || [];
+      const hypotheses = data.hypotheses || [];
+      const rollbacks = data.rollbacks || [];
+      const actions = data.actions || [];
+      const outcomes = data.action_outcomes || [];
+      const observationPlans = data.observation_plans || [];
+      const future = data.excluded_future_events || window.lastCheckpoint?.excluded_future_events || [];
+      document.getElementById("eventCount").textContent = events.length;
+      document.getElementById("stateRollbackCount").textContent = `${states.length} / ${rollbacks.length} / ${actions.length} / ${outcomes.length} / ${observationPlans.length}`;
+      const viewLabel = data.state_view === "checkpoint_scoped"
+        ? `Ansicht: Checkpoint-Ansicht für ${data.analysis_time || "-"}`
+        : `Ansicht: Persistierte Gesamt-Timeline (${data.state_view || "latest_per_analysis_time"})`;
+      document.getElementById("timelineViewMode").textContent = viewLabel;
+      const eventLane = events.map(e => {
+        const excluded = future.includes(e.event_id) ? " [für Checkpoint ausgeschlossen]" : "";
+        return node("event", e.event_id, e.event_time, `${e.content}${excluded}`);
+      }).join("");
+      const captureLane = captures.map(e => node("capture", e.event_id, e.capture_time, `Capture für event_time ${e.event_time}`)).join("");
+      const stateLane = states.map(s => node("state", s.state_id, s.analysis_time, `${s.system_status || s.status || '-'} / ${s.change_classification || '-'} / active: ${(s.active_hypothesis_labels || []).join(', ') || '-'}`)).join("");
+      const hypothesisLane = hypotheses.map(h => node("hypothesis", h.hypothesis_id, h.status, `${h.label || '-'} | confidence ${h.confidence ?? '-'}`)).join("");
+      const rollbackLane = rollbacks.map(r => node("rollback", r.rollback_id, r.rollback_time || r.created_at || r.analysis_time || "rollback", `${r.discarded_hypothesis_label || r.discarded_hypothesis || r.discarded_hypothesis_id || '-'} → ${r.replacement_hypothesis_label || r.replacement_hypothesis || r.replacement_hypothesis_id || '-'} | trigger: ${r.trigger_event || '-'}`)).join("");
+      const actionLane = actions.map(a => node("action", a.action_id, `${a.status} · v${a.version}`, `${a.priority}: ${a.title}`)).join("");
+      const outcomeLane = outcomes.map(o => node("outcome", o.outcome_id, `${o.verdict} · ${o.observed_at || '-'}`, `${o.action_id} → ${o.resulting_state_id || '-'}`)).join("");
+      const observationLane = observationPlans.map(p => node("observation", p.plan_id, `${p.status} · fällig ${p.due_at || '-'}`, `${p.action_id} | überfällig ab ${p.overdue_at || '-'}${p.followup_action_id ? ' | Folgeauftrag ' + p.followup_action_id : ''}`)).join("");
+      const futureLane = future.map(e => node("future", e, "capture_time > analysis_time", "Für diesen Checkpoint ausgeschlossen")).join("");
+      document.getElementById("timelineUi").innerHTML =
+        lane("Event-Lane", eventLane) +
+        lane("Capture-Lane", captureLane) +
+        lane("State-Lane", stateLane) +
+        lane("Hypothesis-Lane", hypothesisLane) +
+        lane("Rollback-Lane", rollbackLane) +
+        lane("Action-Lane", actionLane) +
+        lane("Outcome-Lane", outcomeLane) +
+        lane("Observation-Lane", observationLane) +
+        lane("Future-Leak-Exclusion", futureLane);
+      renderActions(actions, data.persisted !== false);
+    }
+    const actionTransitions = {
+      proposed: [['acknowledged', 'Bestätigen'], ['dismissed', 'Verwerfen']],
+      acknowledged: [['in_progress', 'Starten'], ['dismissed', 'Verwerfen']],
+      in_progress: [['completed', 'Abschließen'], ['blocked', 'Blockiert'], ['dismissed', 'Verwerfen']],
+      blocked: [['in_progress', 'Fortsetzen'], ['dismissed', 'Verwerfen']]
+    };
+    function renderActions(actions, persisted = true) {
+      const root = document.getElementById('actionList');
+      if (!actions || !actions.length) {
+        root.innerHTML = '<div class="empty">Für diesen Zustand wurden keine operativen Maßnahmen erzeugt.</div>';
+        return;
+      }
+      root.innerHTML = actions.map(action => {
+        const transitionControls = persisted
+          ? (actionTransitions[action.status] || []).map(([status, label]) =>
+              `<button onclick="transitionAction('${action.action_id}','${status}',${Number(action.version)})">${label}</button>`
+            ).join('')
+          : '<span class="small">Checkpoint speichern, um Statuswechsel zu aktivieren.</span>';
+        const outcomeControl = persisted && !['completed','dismissed','superseded'].includes(action.status)
+          ? `<button onclick="selectActionForOutcome('${action.action_id}',${Number(action.version)})">Ergebnis aufnehmen</button>`
+          : '';
+        const controls = transitionControls + outcomeControl;
+        const success = (action.success_observations || []).join(', ') || '-';
+        const failure = (action.failure_observations || []).join(', ') || '-';
+        return `<div class="action-card" data-priority="${escapeHtml(action.priority)}" data-status="${escapeHtml(action.status)}">
+          <div class="action-head"><strong>${escapeHtml(action.title)}</strong><span>${escapeHtml(action.priority)}</span></div>
+          <div class="action-meta">${escapeHtml(action.status)} · Version ${escapeHtml(action.version)} · ${escapeHtml(action.action_type)}</div>
+          <div>${escapeHtml(action.rationale)}</div>
+          <div class="action-meta"><strong>Wirkung:</strong> ${escapeHtml(action.intended_effect || '-')}</div>
+          <div class="action-meta"><strong>Erfolgssignale:</strong> ${escapeHtml(success)}</div>
+          <div class="action-meta"><strong>Fehlsignale:</strong> ${escapeHtml(failure)}</div>
+          ${action.last_outcome_verdict ? `<div class="action-meta"><strong>Letztes Ergebnis:</strong> ${escapeHtml(action.last_outcome_verdict)} · ${escapeHtml(action.last_outcome_at || '-')}</div>` : ''}
+          <div class="action-controls">${controls}</div>
+        </div>`;
+      }).join('');
+    }
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (apiKey) headers.set('x-api-key', apiKey);
+      const apiRole = document.getElementById('apiRole').value.trim();
+      if (apiRole) headers.set('x-ta-role', apiRole);
+      const response = await fetch(path, {...options, headers});
+      const text = await response.text();
+      let payload;
+      try { payload = text ? JSON.parse(text) : {}; } catch { payload = {raw: text}; }
+      if (!response.ok) throw new Error(payload.detail || text || `HTTP ${response.status}`);
+      return payload;
+    }
+    function currentStream() {
+      const value = document.getElementById('streamId').value.trim();
+      if (!value) throw new Error('Incident-Stream darf nicht leer sein.');
+      return value;
+    }
+    function streamQuery(extra = '') {
+      return `?stream_id=${encodeURIComponent(currentStream())}${extra ? '&' + extra : ''}`;
+    }
+    function currentWorkspace() {
+      const value = document.getElementById('workspaceId').value.trim();
+      if (!value) throw new Error('Workspace-ID darf nicht leer sein.');
+      return value;
+    }
+    function currentIncident() {
+      const value = document.getElementById('incidentId').value.trim();
+      if (!value) throw new Error('Incident-ID darf nicht leer sein.');
+      return value;
+    }
+    function showWorkspaceContext(payload) {
+      const workspace = payload.workspace || {};
+      const incident = payload.incident || {};
+      const stream = payload.stream || {};
+      const binding = payload.domain_binding || {};
+      const aggregate = payload.aggregate || {};
+      if (workspace.workspace_id) document.getElementById('workspaceId').value = workspace.workspace_id;
+      if (workspace.name) document.getElementById('workspaceName').value = workspace.name;
+      if (workspace.owner) document.getElementById('workspaceOwner').value = workspace.owner;
+      if (incident.incident_id) document.getElementById('incidentId').value = incident.incident_id;
+      if (incident.title) document.getElementById('incidentTitle').value = incident.title;
+      if (incident.owner) document.getElementById('incidentOwner').value = incident.owner;
+      if (incident.severity) document.getElementById('incidentSeverity').value = incident.severity;
+      if (stream.stream_id) document.getElementById('streamId').value = stream.stream_id;
+      if (stream.name) document.getElementById('streamName').value = stream.name;
+      if (stream.owner) document.getElementById('streamOwner').value = stream.owner;
+      if (stream.kind) document.getElementById('streamKind').value = stream.kind;
+      const driftClass = binding.drift_detected ? 'binding-drift' : 'binding-ok';
+      const bindingText = binding.fingerprint
+        ? `<span class="${driftClass}">Domain-Bindung ${binding.drift_detected ? 'mit globaler Abweichung' : 'stabil'}</span> · ${escapeHtml(binding.package_count ?? '-')} Pakete · ${escapeHtml(binding.fingerprint)}`
+        : 'Domain-Bindung: -';
+      const aggregateText = Object.keys(aggregate).length
+        ? ` · Streams ${aggregate.stream_count ?? 0} · Events ${aggregate.event_count ?? 0} · Zustände ${aggregate.state_count ?? 0} · offene Maßnahmen ${aggregate.open_action_count ?? 0} · überfällige Beobachtungen ${aggregate.overdue_observation_count ?? 0}`
+        : '';
+      document.getElementById('workspaceContext').innerHTML =
+        `<strong>${escapeHtml(workspace.name || workspace.workspace_id || '-')}</strong> / ` +
+        `<strong>${escapeHtml(incident.title || incident.incident_id || '-')}</strong> / ` +
+        `<strong>${escapeHtml(stream.name || stream.stream_id || 'Gesamtvorgang')}</strong><br>` +
+        `Owner: ${escapeHtml(incident.owner || workspace.owner || '-')} · Status: ${escapeHtml(incident.status || stream.status || '-')} · Schweregrad: ${escapeHtml(incident.severity || '-')}<br>` +
+        bindingText + aggregateText;
+    }
+    function renderIncidentStreams(streams) {
+      const root = document.getElementById('incidentStreamCards');
+      if (!streams || !streams.length) {
+        root.innerHTML = '<div class="empty">Dieser Incident besitzt noch keine Streams.</div>';
+        return;
+      }
+      root.innerHTML = streams.map(item => {
+        const stream = item.stream || item;
+        const active = stream.stream_id === document.getElementById('streamId').value.trim();
+        return `<div class="stream-card ${active ? 'active' : ''}">
+          <strong>${escapeHtml(stream.name || stream.stream_id)}</strong>
+          <div class="small">${escapeHtml(stream.stream_id)} · ${escapeHtml(stream.kind || '-')} · ${escapeHtml(stream.status || '-')}</div>
+          <div class="small">Owner: ${escapeHtml(stream.owner || '-')} · Events: ${escapeHtml(item.event_count ?? '-')} · Zustände: ${escapeHtml(item.state_count ?? '-')}</div>
+          <button class="secondary" onclick="selectIncidentStream('${escapeHtml(stream.stream_id)}')">Diesen Stream öffnen</button>
+        </div>`;
+      }).join('');
+    }
+    function selectIncidentStream(streamId) {
+      document.getElementById('streamId').value = streamId;
+      loadStreamContext();
+      loadTimeline();
+    }
+    async function createWorkspace() {
+      try {
+        const payload = {
+          workspace_id: currentWorkspace(),
+          name: document.getElementById('workspaceName').value.trim(),
+          owner: document.getElementById('workspaceOwner').value.trim(),
+          description: 'Über das v4.4 Runtime-Cockpit angelegt.'
+        };
+        const data = await api('/workspaces', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+        showWorkspaceContext({workspace:data});
+        document.getElementById('rawJson').textContent = JSON.stringify({workspace:data}, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({workspace_error:err.message}, null, 2); }
+    }
+    async function createIncident() {
+      try {
+        const payload = {
+          incident_id: currentIncident(),
+          title: document.getElementById('incidentTitle').value.trim(),
+          owner: document.getElementById('incidentOwner').value.trim(),
+          severity: document.getElementById('incidentSeverity').value,
+          description: 'Über das v4.4 Runtime-Cockpit angelegt.'
+        };
+        const data = await api(`/workspaces/${encodeURIComponent(currentWorkspace())}/incidents`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+        showWorkspaceContext({incident:data});
+        document.getElementById('rawJson').textContent = JSON.stringify({incident:data}, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({incident_error:err.message}, null, 2); }
+    }
+    async function createIncidentStream() {
+      try {
+        const provenance = [{type: document.getElementById('sourceType').value.trim(), name: document.getElementById('sourceName').value.trim()}];
+        const payload = {
+          stream_id: currentStream(),
+          name: document.getElementById('streamName').value.trim(),
+          owner: document.getElementById('streamOwner').value.trim(),
+          kind: document.getElementById('streamKind').value.trim(),
+          source_provenance: provenance
+        };
+        const data = await api(`/incidents/${encodeURIComponent(currentIncident())}/streams`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+        showWorkspaceContext({stream:data});
+        document.getElementById('rawJson').textContent = JSON.stringify({stream:data}, null, 2);
+        await loadIncidentRuntime();
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({stream_error:err.message}, null, 2); }
+    }
+    async function loadStreamContext() {
+      try {
+        const data = await api(`/streams/${encodeURIComponent(currentStream())}/context`);
+        showWorkspaceContext(data);
+        document.getElementById('rawJson').textContent = JSON.stringify({stream_context:data}, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({stream_context_error:err.message}, null, 2); }
+    }
+    async function loadIncidentRuntime() {
+      try {
+        const data = await api(`/incidents/${encodeURIComponent(currentIncident())}/runtime`);
+        showWorkspaceContext(data);
+        renderIncidentStreams(data.streams || []);
+        document.getElementById('rawJson').textContent = JSON.stringify({incident_runtime:data}, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({incident_runtime_error:err.message}, null, 2); }
+    }
+    async function loadIncidentTimeline() {
+      try {
+        const data = await api(`/incidents/${encodeURIComponent(currentIncident())}/timeline`);
+        const selected = (data.lanes || []).find(l => l.stream?.stream_id === currentStream()) || (data.lanes || [])[0];
+        if (selected) {
+          if (selected.stream?.stream_id) document.getElementById('streamId').value = selected.stream.stream_id;
+          renderTimeline({...selected, workspace_id:data.workspace_id, incident_id:data.incident_id, state_view:`incident/${data.state_view}`});
+        }
+        renderIncidentStreams((data.lanes || []).map(l => ({...l.stream, stream:l.stream, event_count:(l.events||[]).length, state_count:(l.states||[]).length})));
+        document.getElementById('rawJson').textContent = JSON.stringify({incident_timeline:data}, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = JSON.stringify({incident_timeline_error:err.message}, null, 2); }
+    }
+    async function loadHealth() {
+      try {
+        const data = await api('/health');
+        document.getElementById('healthStatus').innerHTML = '<span class="status-ok">' + escapeHtml(data.status) + '</span>';
+        document.getElementById('healthVersion').textContent = `Version ${data.version} | ${data.storage} | Work Loop ${data.temporal_work_loop} | Beobachtung ${data.observation_controller} | Scheduler ${data.observation_scheduler}/${data.observation_poll_seconds}s | Domain-Pakete ${data.domain_packages} | Workspace Runtime ${data.incident_workspace_runtime} | Incident-Domänen ${data.pinned_incident_domains}`;
+      } catch (err) {
+        document.getElementById('healthStatus').innerHTML = '<span class="status-bad">offline</span>';
+        document.getElementById('healthVersion').textContent = err.message;
+      }
+    }
+    async function loadTimeline(allStates = false) {
+      try {
+        const data = await api('/timeline' + streamQuery(allStates ? 'all_states=true' : ''));
+        renderTimeline(data);
+        if (data.workspace_id || data.incident_id) {
+          if (data.workspace_id) document.getElementById('workspaceId').value = data.workspace_id;
+          if (data.incident_id) document.getElementById('incidentId').value = data.incident_id;
+        }
+        document.getElementById('rawJson').textContent = JSON.stringify(data, null, 2);
+      } catch (err) { document.getElementById('rawJson').textContent = err.message; }
+    }
+    async function tickObservationController() {
+      try {
+        const data = await api('/observation-controller/tick', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({stream_id: currentStream(), create_followups: true})
+        });
+        document.getElementById('rawJson').textContent = JSON.stringify({observation_tick: data}, null, 2);
+        await loadTimeline();
+      } catch (err) {
+        document.getElementById('rawJson').textContent = JSON.stringify({observation_tick_error: err.message}, null, 2);
+      }
+    }
+    async function runCheckpoint(forcePersist = null) {
+      const analyzeButton = document.getElementById('analyzeButton');
+      const saveButton = document.getElementById('saveButton');
+      try {
+        analyzeButton.disabled = true;
+        saveButton.disabled = true;
+        const payload = {
+          stream_id: currentStream(),
+          analysis_time: document.getElementById('analysisTime').value,
+          question: document.getElementById('question').value,
+          // Checkpoint analysieren => false, Checkpoint speichern => true.
+          persist: Boolean(forcePersist)
+        };
+        const data = await api('/analysis/checkpoint', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        window.lastCheckpoint = data;
+        document.getElementById('checkpointAnswer').textContent = data.answer || '-';
+        document.getElementById('checkpointPersistStatus').textContent =
+          'Persistenz: ' + (data.persisted ? 'Ja — gespeichert' : 'Nein — nur analysiert') +
+          ' | Idempotent Replay: ' + (data.idempotent_replay ? 'Ja' : 'Nein');
+        document.getElementById('eventVisibility').textContent = JSON.stringify({
+          used_events: data.used_events || [],
+          excluded_future_events: data.excluded_future_events || [],
+          persisted: data.persisted,
+          idempotent_replay: data.idempotent_replay || false
+        }, null, 2);
+        // after a checkpoint analysis, render checkpoint-scoped lanes so no later state or rollback enters
+        // this historical view.
+        renderTimeline(data.timeline || {
+          version: data.version || "4.4.1",
+          stream_id: currentStream(),
+          state_view: "checkpoint_scoped",
+          analysis_time: data.analysis_time,
+          events: sampleRollbackEvents,
+          states: data.state ? [data.state] : [],
+          hypotheses: data.hypotheses || [],
+          rollbacks: data.rollbacks || [],
+          actions: data.actions || [],
+          persisted: data.persisted,
+          excluded_future_events: data.excluded_future_events || []
+        });
+        document.getElementById('rawJson').textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById('checkpointAnswer').textContent = 'Analyse fehlgeschlagen, keine Persistenz durchgeführt: ' + err.message;
+        document.getElementById('checkpointPersistStatus').textContent = 'Persistenz: Nein — Fehler vor erfolgreicher Speicherung';
+      } finally {
+        analyzeButton.disabled = false;
+        saveButton.disabled = false;
+      }
+    }
+    async function transitionAction(actionId, status, expectedVersion) {
+      try {
+        const note = window.prompt('Optionale Notiz zum Statuswechsel:', '') || '';
+        const data = await api(`/actions/${encodeURIComponent(actionId)}/transition`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            stream_id: currentStream(),
+            status,
+            expected_version: expectedVersion,
+            actor: 'dashboard',
+            note
+          })
+        });
+        document.getElementById('rawJson').textContent = JSON.stringify({transitioned_action: data}, null, 2);
+        await loadTimeline();
+      } catch (err) {
+        document.getElementById('rawJson').textContent = JSON.stringify({action_transition_error: err.message}, null, 2);
+        await loadTimeline();
+      }
+    }
+    function selectActionForOutcome(actionId, expectedVersion) {
+      document.getElementById('outcomeActionId').value = actionId;
+      document.getElementById('outcomeActionVersion').value = String(expectedVersion);
+      document.getElementById('outcomeRecorder').scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+    async function recordActionOutcome() {
+      try {
+        const actionId = document.getElementById('outcomeActionId').value.trim();
+        const expectedVersion = Number(document.getElementById('outcomeActionVersion').value);
+        if (!actionId || !expectedVersion) throw new Error('Bitte zuerst bei einer Maßnahme „Ergebnis aufnehmen“ wählen.');
+        const event = JSON.parse(document.getElementById('outcomeEventJson').value);
+        const declaredVerdict = document.getElementById('declaredVerdict').value || null;
+        const payload = {
+          stream_id: currentStream(),
+          expected_version: expectedVersion,
+          actor: 'dashboard',
+          event
+        };
+        if (declaredVerdict) payload.declared_verdict = declaredVerdict;
+        const data = await api(`/actions/${encodeURIComponent(actionId)}/outcome`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('rawJson').textContent = JSON.stringify({work_loop_result: data}, null, 2);
+        document.getElementById('outcomeActionVersion').value = String(data.action.version);
+        await loadTimeline();
+      } catch (err) {
+        document.getElementById('rawJson').textContent = JSON.stringify({action_outcome_error: err.message}, null, 2);
+        await loadTimeline();
+      }
+    }
+    async function saveEvent() {
+      try {
+        const payload = JSON.parse(document.getElementById('eventJson').value);
+        payload.stream_id = currentStream();
+        const data = await api('/events', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        document.getElementById('rawJson').textContent = JSON.stringify({stored_event: data}, null, 2);
+        await loadTimeline();
+      } catch (err) {
+        document.getElementById('rawJson').textContent = JSON.stringify({event_store_error: err.message}, null, 2);
+      }
+    }
+    async function importSampleRollbackEvents() {
+      try {
+        const data = await api('/demo/rollback' + streamQuery(), {method: 'POST'});
+        document.getElementById('rawJson').textContent = JSON.stringify({sample_import: data}, null, 2);
+        await loadTimeline();
+      } catch (err) {
+        document.getElementById('rawJson').textContent = JSON.stringify({sample_import_error: err.message}, null, 2);
+      }
+    }
+    function clearScreenOnly() {
+      window.lastCheckpoint = null;
+      document.getElementById('timelineViewMode').textContent = 'Ansicht: Anzeige geleert';
+      document.getElementById('timelineUi').innerHTML = '<div class="empty">Nur Anzeige geleert. Der API-Ledger bleibt unverändert.</div>';
+      document.getElementById('checkpointAnswer').textContent = 'Noch kein Checkpoint ausgeführt.';
+      document.getElementById('checkpointPersistStatus').textContent = 'Persistenz: Anzeige geleert';
+      document.getElementById('eventVisibility').textContent = '-';
+      document.getElementById('actionList').innerHTML = '<div class="empty">Anzeige geleert.</div>';
+      document.getElementById('rawJson').textContent = '-';
+    }
+    loadHealth();
+  </script>
+</body>
+</html>

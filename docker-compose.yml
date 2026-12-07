@@ -1,0 +1,17 @@
+services:
+  ase-labs-temporal-awareness:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      TA_ENV: "production"
+      TA_REQUIRE_API_KEY: "1"
+      TA_API_KEY: "${TA_API_KEY:?Set TA_API_KEY in .env before starting}"
+      TA_DB_PATH: "${TA_DB_PATH:-/app/data/temporal_awareness.db}"
+      TA_ENABLE_RBAC: "1"
+      TA_REQUIRE_TENANT: "${TA_REQUIRE_TENANT:-0}"
+      TA_LLM_BASE_URL: "${TA_LLM_BASE_URL:-http://host.docker.internal:8080/v1}"
+      TA_LLM_MODEL: "${TA_LLM_MODEL:-local-model}"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/temporal-awareness/schemas/workspace.schema.json",
+  "title": "Temporal Awareness Workspace v4.4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace_id", "name", "owner", "status", "description", "created_at", "updated_at", "metadata"],
+  "properties": {
+    "workspace_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "owner": {"type": "string", "minLength": 1, "maxLength": 200},
+    "status": {"enum": ["active", "archived"]},
+    "description": {"type": "string", "maxLength": 4000},
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "metadata": {"type": "object"}
+  }
+}

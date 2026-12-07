@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CTAS Result",
+  "type": "object",
+  "required": [
+    "weighted_ctas",
+    "equal_weight_ctas",
+    "data_integrity",
+    "temporal_hallucination_rate"
+  ],
+  "properties": {
+    "weighted_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "equal_weight_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_integrity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "temporal_hallucination_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "engine_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "explanation_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scenario_conditionality": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scenario_abort_accuracy": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scenario_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "incident_rollback_ctas": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": true
+}

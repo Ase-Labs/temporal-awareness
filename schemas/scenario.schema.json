@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scenario",
+  "type": "object",
+  "required": ["scenario_id", "label", "description", "probability_band", "assumptions"],
+  "properties": {
+    "stream_id": {"type": "string", "minLength": 1, "maxLength": 128, "default": "default"},
+    "scenario_id": {"type": "string"},
+    "label": {"type": "string"},
+    "description": {"type": "string"},
+    "probability_band": {"type": "string"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "required_active_hypotheses": {"type": "array", "items": {"type": "string"}},
+    "abort_conditions": {"type": "array", "items": {"type": "object"}},
+    "status": {"type": "string"}
+  },
+  "additionalProperties": true
+}

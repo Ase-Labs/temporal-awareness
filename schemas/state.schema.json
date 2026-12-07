@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Temporal State",
+  "type": "object",
+  "required": [
+    "state_id",
+    "valid_from",
+    "analysis_time",
+    "stream_id",
+    "system_status",
+    "used_events",
+    "excluded_future_events",
+    "processed_event_ids"
+  ],
+  "properties": {
+    "state_id": {
+      "type": "string"
+    },
+    "stream_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "analysis_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "system_status": {
+      "type": "string",
+      "enum": [
+        "stable",
+        "observed",
+        "degraded",
+        "further_degraded",
+        "unstable",
+        "critical",
+        "recovered"
+      ]
+    },
+    "used_events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded_future_events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "superseded_events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "processed_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "sequence_number": {
+      "type": "integer"
+    },
+    "parent_state_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "superseded": {
+      "type": "boolean"
+    },
+    "active_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "strengthened_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "weakened_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contradicted_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suspended_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "discarded_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

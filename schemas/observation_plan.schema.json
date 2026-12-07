@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://temporal-awareness.local/schemas/observation_plan.schema.json",
+  "title": "Temporal Awareness Observation Plan v4.3.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_id", "action_id", "stream_id", "source_state_id", "action_version", "status", "window_started_at", "due_at", "overdue_at"],
+  "properties": {
+    "plan_id": {"type": "string", "minLength": 1},
+    "action_id": {"type": "string", "minLength": 1},
+    "stream_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "source_state_id": {"type": "string", "minLength": 1},
+    "action_version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["scheduled", "due", "overdue", "resolved", "cancelled"]},
+    "window_started_at": {"type": "string", "format": "date-time"},
+    "due_at": {"type": "string", "format": "date-time"},
+    "overdue_at": {"type": "string", "format": "date-time"},
+    "intended_effect": {"type": "string"},
+    "success_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "failure_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "last_checked_at": {"type": ["string", "null"], "format": "date-time"},
+    "check_count": {"type": "integer", "minimum": 0},
+    "outcome_id": {"type": ["string", "null"]},
+    "resolved_at": {"type": ["string", "null"], "format": "date-time"},
+    "followup_action_id": {"type": ["string", "null"]},
+    "note": {"type": "string"}
+  }
+}

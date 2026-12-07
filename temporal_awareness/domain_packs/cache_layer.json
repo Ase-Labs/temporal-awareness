@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "package_id": "cache_layer",
+  "version": "1.0.0",
+  "description": "Example extension proving that a new cause family and work contract can be added without Python changes.",
+  "hypothesis_aliases": {
+    "cache": "cache_saturation",
+    "redis": "cache_saturation",
+    "cache_pressure": "cache_saturation"
+  },
+  "observation_aliases": {
+    "cache_eviction": "cache_evictions_increase",
+    "redis_evictions": "cache_evictions_increase",
+    "cache_normal": "cache_metrics_normal"
+  },
+  "hypotheses": [
+    {
+      "label": "cache_saturation",
+      "description": "Cache-Sättigung oder starke Evictions verursachen erhöhte Backend-Last und Latenz.",
+      "supports": ["cache_evictions_increase", "cache_hit_rate_drop", "cache_memory_pressure"],
+      "contradicts": ["cache_metrics_normal", "cache_hit_rate_stable"],
+      "alternatives": ["database_problem", "increased_load"],
+      "action": {
+        "action_type": "diagnose_cache_layer",
+        "title": "Cache-Sättigung und Evictions prüfen",
+        "guidance": "Hit-Rate, Speichergrenze, Evictions und Backend-Fallbacks im betroffenen Zeitraum abgleichen.",
+        "priority": "high",
+        "intended_effect": "Die Messung bestätigt Cache-Druck oder schließt den Cache als Ursache kontrolliert aus.",
+        "success_observations": ["cache_evictions_increase", "cache_hit_rate_drop", "cache_memory_pressure", "cache_metrics_normal", "cache_hit_rate_stable"],
+        "failure_observations": ["measurement_failed", "evidence_unavailable"],
+        "observation_window_seconds": 1200
+      }
+    }
+  ],
+  "text_rules": [
+    {"observation": "cache_evictions_increase", "contains_any": ["cache evictions", "redis evictions", "eviction spike"]},
+    {"observation": "cache_hit_rate_drop", "contains_any": ["cache hit rate dropped", "hit-rate fällt", "hit rate drop"]},
+    {"observation": "cache_memory_pressure", "contains_any": ["cache memory pressure", "redis memory pressure", "cache speichergrenze"]},
+    {"observation": "cache_metrics_normal", "contains_any": ["cache metrics normal", "cache unauffällig", "redis normal"]},
+    {"observation": "cache_evictions_increase", "numeric_keys_any": ["cache_evictions_current"]},
+    {"observation": "cache_memory_pressure", "numeric_prefixes_any": ["cache_memory_"]}
+  ]
+}

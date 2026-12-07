@@ -1,0 +1,20 @@
+# Release exclusions for clean public/package ZIPs
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+*.sqlite3
+.coverage
+htmlcov/
+data/reports/
+data/*.json
+data/*.db
+.DS_Store
+Thumbs.db
+.venv/
+venv/
+.env

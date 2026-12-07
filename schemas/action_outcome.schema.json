@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/temporal-awareness/schemas/action_outcome.schema.json",
+  "title": "Temporal Awareness Action Outcome v4.2",
+  "type": "object",
+  "required": [
+    "outcome_id", "action_id", "stream_id", "source_state_id",
+    "outcome_event_ids", "verdict", "rationale", "observed_at",
+    "recorded_at", "actor", "evaluation_mode", "action_version_before",
+    "action_version_after"
+  ],
+  "properties": {
+    "outcome_id": {"type": "string", "minLength": 1},
+    "action_id": {"type": "string", "minLength": 1},
+    "stream_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "source_state_id": {"type": "string", "minLength": 1},
+    "outcome_event_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+    "verdict": {"enum": ["succeeded", "failed", "partial", "inconclusive"]},
+    "rationale": {"type": "string", "minLength": 1},
+    "matched_success_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "matched_failure_observations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "recorded_at": {"type": "string", "format": "date-time"},
+    "actor": {"type": "string", "minLength": 1},
+    "note": {"type": "string"},
+    "evaluation_mode": {"enum": ["automatic", "actor_declared"]},
+    "action_version_before": {"type": "integer", "minimum": 1},
+    "action_version_after": {"type": "integer", "minimum": 1},
+    "resulting_state_id": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}

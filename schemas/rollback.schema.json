@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rollback Record",
+  "type": "object",
+  "required": [
+    "rollback_id",
+    "discarded_hypothesis",
+    "trigger_event",
+    "rollback_time",
+    "reason",
+    "affected_states",
+    "historical_record_preserved"
+  ],
+  "properties": {
+    "stream_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "default": "default"
+    },
+    "rollback_id": {
+      "type": "string"
+    },
+    "discarded_hypothesis": {
+      "type": "string"
+    },
+    "replacement_hypothesis": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trigger_event": {
+      "type": "string"
+    },
+    "rollback_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "affected_states": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "historical_record_preserved": {
+      "type": "boolean"
+    },
+    "discarded_hypothesis_label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "replacement_hypothesis_label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

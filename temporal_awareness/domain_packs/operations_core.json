@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "package_id": "operations_core",
+  "version": "1.0.0",
+  "description": "Bundled operational incident hypotheses and action contracts migrated from the v4.2 Python core.",
+  "hypothesis_aliases": {
+    "load": "increased_load",
+    "traffic": "increased_load",
+    "network": "network_problem",
+    "packet_loss": "network_problem",
+    "paketverlust": "network_problem",
+    "database": "database_problem",
+    "db": "database_problem",
+    "credential": "credential_stuffing",
+    "credential_attack": "credential_stuffing",
+    "credential_stuffing_attack": "credential_stuffing",
+    "security_attack": "credential_stuffing"
+  },
+  "observation_aliases": {
+    "constant_traffic": "traffic_constant",
+    "traffic_stable": "traffic_constant",
+    "load_constant": "traffic_constant",
+    "packet_loss": "packet_loss_increase",
+    "network_packet_loss": "packet_loss_increase",
+    "db_failure": "db_errors",
+    "credential_stuffing_attack": "credential_attack_confirmed",
+    "credential_attack": "credential_attack_confirmed",
+    "many_ips": "distributed_ip_sources",
+    "rollback_ineffective": "rollback_no_effect",
+    "network_normal": "network_metrics_normal",
+    "packet_loss_resolved": "packet_loss_normal",
+    "owner_assigned": "incident_owner_assigned",
+    "evidence_available": "evidence_collected"
+  },
+  "hypotheses": [
+    {
+      "label": "increased_load",
+      "description": "Steigende Last verursacht Antwortzeit- und Fehlerratenanstieg.",
+      "supports": ["traffic_increase", "request_volume_increase", "cpu_capacity_pressure", "load_increase"],
+      "contradicts": ["traffic_constant", "request_volume_constant", "latency_increase_without_load_increase", "packet_loss_increase"],
+      "alternatives": ["network_problem", "database_problem", "deployment_regression"],
+      "action": {
+        "action_type": "diagnose_capacity",
+        "title": "Kapazität und Traffic-Spitzen prüfen",
+        "guidance": "Metriken für Traffic, CPU, Queueing und Skalierungsgrenzen abgleichen.",
+        "priority": "high",
+        "intended_effect": "Eine belastbare Messung trennt echte Kapazitätsgrenzen von alternativen Ursachen.",
+        "success_observations": ["traffic_increase", "request_volume_increase", "cpu_capacity_pressure", "load_increase", "traffic_constant", "request_volume_constant", "latency_increase_without_load_increase"],
+        "failure_observations": ["measurement_failed", "evidence_unavailable"],
+        "observation_window_seconds": 1800
+      }
+    },
+    {
+      "label": "network_problem",
+      "description": "Netzwerkproblem verursacht Latenz, Fehlerraten oder Paketverlust.",
+      "supports": ["packet_loss_increase", "network_latency_increase", "provider_incident", "network_errors"],
+      "contradicts": ["network_metrics_normal", "packet_loss_normal"],
+      "alternatives": ["increased_load", "database_problem", "deployment_regression"],
+      "action": {
+        "action_type": "isolate_network_path",
+        "title": "Netzwerkpfad und Paketverluste isolieren",
+        "guidance": "Provider-, Segment- und Host-Metriken vergleichen und den fehlerhaften Pfad eingrenzen.",
+        "priority": "high",
+        "intended_effect": "Der betroffene Netzwerkpfad wird bestätigt oder mit normalen Netzwerkmetriken ausgeschlossen.",
+        "success_observations": ["packet_loss_increase", "network_latency_increase", "provider_incident", "network_errors", "network_metrics_normal", "packet_loss_normal"],
+        "failure_observations": ["measurement_failed", "evidence_unavailable"],
+        "observation_window_seconds": 1800
+      }
+    },
+    {
+      "label": "database_problem",
+      "description": "Datenbankproblem verursacht Fehlerraten, Timeouts oder Engpässe.",
+      "supports": ["db_errors", "db_connections_failed", "query_latency_increase"],
+      "contradicts": ["database_metrics_normal"],
+      "alternatives": ["network_problem", "increased_load"],
+      "action": {
+        "action_type": "diagnose_database",
+        "title": "Datenbankengpass diagnostizieren",
+        "guidance": "Query-Latenzen, Locks, Verbindungen und Fehlerbilder am betroffenen Zeitraum prüfen.",
+        "priority": "high",
+        "intended_effect": "Datenbankmetriken bestätigen den Engpass oder schließen ihn nachvollziehbar aus.",
+        "success_observations": ["db_errors", "db_connections_failed", "query_latency_increase", "database_metrics_normal"],
+        "failure_observations": ["measurement_failed", "evidence_unavailable"],
+        "observation_window_seconds": 1800
+      }
+    },
+    {
+      "label": "deployment_regression",
+      "description": "Neue Version oder Konfigurationsänderung verursacht Regression.",
+      "supports": ["deployment_recent", "errors_after_deploy", "config_change_recent"],
+      "contradicts": ["no_recent_deployment", "rollback_no_effect", "no_deployment_correlation", "attack_indicators_present", "credential_attack_confirmed", "waf_challenge_effective"],
+      "alternatives": ["network_problem", "increased_load", "database_problem", "credential_stuffing"],
+      "action": {
+        "action_type": "control_change",
+        "title": "Letzte Änderung kontrolliert prüfen",
+        "guidance": "Deployment und Konfigurationsänderungen korrelieren; Rücknahme nur mit definiertem Erfolgssignal ausführen.",
+        "priority": "high",
+        "intended_effect": "Der Zusammenhang zwischen Änderung und Störung wird bestätigt oder durch eine kontrollierte Gegenprobe widerlegt.",
+        "success_observations": ["deployment_recent", "errors_after_deploy", "config_change_recent", "rollback_no_effect", "no_deployment_correlation", "no_recent_deployment"],
+        "failure_observations": ["measurement_failed", "evidence_unavailable"],
+        "observation_window_seconds": 3600
+      }
+    },
+    {
+      "label": "credential_stuffing",
+      "description": "Verteilte Login-Fehlversuche deuten auf Credential-Stuffing-Angriff hin.",
+      "supports": ["failed_login_spike", "distributed_ip_sources", "waf_challenge_effective", "ip_reputation_match", "credential_attack_confirmed", "attack_indicators_present"],
+      "contradicts": ["failed_logins_normalized", "attack_indicators_absent"],
+      "alternatives": ["deployment_regression", "network_problem", "increased_load"],
+      "action": {
+        "action_type": "contain_auth_attack",
+        "title": "Login-Schutzmaßnahmen aktivieren",
+        "guidance": "Rate-Limits, Challenge-Regeln und kompromittierte Konten mit Security-Verantwortlichen prüfen.",
+        "priority": "critical",
+        "intended_effect": "Angriffsindikatoren gehen zurück und legitime Authentifizierung bleibt funktionsfähig.",
+        "success_observations": ["failed_logins_normalized", "waf_challenge_effective", "attack_indicators_absent"],
+        "failure_observations": ["failed_login_spike", "credential_attack_confirmed", "containment_ineffective"],
+        "observation_window_seconds": 900
+      }
+    }
+  ],
+  "text_rules": [
+    {"observation": "traffic_constant", "contains_any": ["last bleibt konstant", "traffic remains constant", "traffic constant", "keine traffic-spitze"]},
+    {"observation": "packet_loss_increase", "contains_any": ["paketverlust", "packet loss"], "excludes_any": ["normal", "behoben", "resolved"]},
+    {"observation": "packet_loss_increase", "numeric_keys_any": ["packet_loss"]},
+    {"observation": "db_errors", "contains_any": ["datenbank", "database"]},
+    {"observation": "db_errors", "numeric_prefixes_any": ["db_"]},
+    {"observation": "deployment_recent", "contains_any": ["deployment", "ausgerollt", "release"]},
+    {"observation": "traffic_increase", "contains_any": ["last steigt", "traffic steigt", "load increase"]},
+    {"observation": "latency_increase_without_load_increase", "contains_all": ["latency", "without load"]},
+    {"observation": "error_rate_increase", "contains_any": ["fehlerrate", "error rate"]},
+    {"observation": "credential_attack_confirmed", "contains_any": ["credential stuffing", "credential-stuffing"]},
+    {"observation": "failed_login_spike", "contains_any": ["failed login", "401"]},
+    {"observation": "distributed_ip_sources", "contains_any": ["many ips", "distributed ip"]},
+    {"observation": "waf_challenge_effective", "contains_any": ["waf challenge"]},
+    {"observation": "ip_reputation_match", "contains_any": ["ip reputation"]},
+    {"observation": "rollback_no_effect", "contains_all": ["rollback", "no effect"]},
+    {"observation": "network_metrics_normal", "contains_any": ["network normal", "netzwerk unauffällig", "netzwerk unauffaellig"]},
+    {"observation": "packet_loss_normal", "contains_any": ["packet loss resolved", "paketverlust behoben"]},
+    {"observation": "incident_owner_assigned", "contains_any": ["owner assigned", "incident owner", "verantwortung übernommen"]},
+    {"observation": "escalation_confirmed", "contains_any": ["escalation confirmed", "eskalation bestätigt"]},
+    {"observation": "next_update_scheduled", "contains_any": ["next update", "nächstes update"]},
+    {"observation": "evidence_collected", "contains_any": ["evidence collected", "evidenz erfasst", "messung liegt vor"]},
+    {"observation": "uncertainty_reduced", "contains_any": ["uncertainty reduced", "unsicherheit reduziert"]},
+    {"observation": "measurement_failed", "contains_any": ["measurement failed", "messung fehlgeschlagen"]},
+    {"observation": "evidence_unavailable", "contains_any": ["evidence unavailable", "keine evidenz verfügbar", "keine messdaten"]},
+    {"observation": "failed_logins_normalized", "contains_any": ["failed logins normalized", "fehlanmeldungen normalisiert"]},
+    {"observation": "attack_indicators_absent", "contains_any": ["attack indicators absent", "keine angriffsindikatoren"]}
+  ]
+}

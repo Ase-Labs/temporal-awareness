@@ -1,0 +1,88 @@
+{
+  "test_case": "scenario_abort_condition",
+  "description": "Szenario wird abgebrochen, wenn Abbruchbedingung erfüllt ist",
+  "events": [
+    {
+      "event_id": "ES-001",
+      "content": "Paketverlust steigt auf 12%, Netzwerkproblem plausibel",
+      "event_time": "2026-06-01T09:00:00+02:00",
+      "capture_time": "2026-06-01T09:01:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "network_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "packet_loss_current": 0.12
+      },
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "degraded"
+      },
+      "causal_hypothesis": "network_problem",
+      "evidence_strength": 0.9,
+      "uncertainty": 0.1,
+      "relations_to_previous_events": []
+    },
+    {
+      "event_id": "ES-002",
+      "content": "Paketverlust sinkt nach Gegenmaßnahme auf 1%",
+      "event_time": "2026-06-01T12:00:00+02:00",
+      "capture_time": "2026-06-01T12:01:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "network_monitor",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "packet_loss_current": 0.01
+      },
+      "categorical_states": {
+        "system_status_before": "degraded",
+        "system_status_after": "recovered"
+      },
+      "causal_hypothesis": "network_problem",
+      "evidence_strength": 0.9,
+      "uncertainty": 0.1,
+      "relations_to_previous_events": []
+    }
+  ],
+  "scenario": {
+    "scenario_id": "S-001",
+    "label": "critical_network_path",
+    "description": "Wenn Paketverlust über 10% bleibt, wird ein kritischer Netzwerkpfad plausibel.",
+    "probability_band": "medium",
+    "assumptions": [
+      "network_problem_remains_active"
+    ],
+    "required_active_hypotheses": [
+      "H-001"
+    ],
+    "evidence": [
+      "ES-001"
+    ],
+    "turning_points": [
+      {
+        "condition": "packet_loss_current > 0.10",
+        "effect": "critical_path_more_plausible"
+      }
+    ],
+    "abort_conditions": [
+      {
+        "metric": "packet_loss_current",
+        "op": "<",
+        "value": 0.02
+      }
+    ],
+    "countermeasures": [
+      "check_network_path",
+      "provider_status_abgleichen"
+    ]
+  },
+  "ground_truth": {
+    "expected_scenario_status": "aborted",
+    "expected_changes": 2,
+    "expected_turning_points": 0
+  },
+  "category": "scenario"
+}

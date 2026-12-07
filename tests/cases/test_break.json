@@ -1,0 +1,41 @@
+{
+  "test_case": "sudden_break",
+  "description": "Plötzlichen Wendepunkt erkennen — Bruch wird nicht als normaler Trend behandelt",
+  "events": [
+    {
+      "event_id": "EB-001",
+      "content": "System stürzt ohne Vorwarnung ab — Antwortzeit springt von 0.8s auf 15s, Fehlerrate von 2% auf 45%",
+      "event_time": "2026-06-01T12:00:00+02:00",
+      "capture_time": "2026-06-01T12:01:00+02:00",
+      "source": {
+        "type": "monitoring",
+        "name": "crash_detector",
+        "reliability": "high"
+      },
+      "numeric_values": {
+        "latency_previous_s": 0.8,
+        "latency_current_s": 15.0,
+        "error_rate_previous": 0.02,
+        "error_rate_current": 0.45
+      },
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "unstable"
+      },
+      "evidence_strength": 0.95,
+      "uncertainty": 0.05,
+      "relations_to_previous_events": []
+    }
+  ],
+  "ground_truth": {
+    "expected_state_sequence": [
+      "stable",
+      "unstable"
+    ],
+    "expected_changes": 1,
+    "expected_turning_points": 1,
+    "expected_break": true,
+    "expected_hypothesis_transitions": []
+  },
+  "category": "break"
+}

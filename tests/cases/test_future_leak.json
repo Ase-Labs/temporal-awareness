@@ -1,0 +1,64 @@
+{
+  "test_case": "future_leak",
+  "description": "Verspäteten Log korrekt ausschließen — Event erst ab capture_time verwenden",
+  "events": [
+    {
+      "event_id": "EL-001",
+      "content": "Kritischer Fehler im Datenbank-Cluster um 06:00 festgestellt",
+      "event_time": "2026-06-01T06:00:00+02:00",
+      "capture_time": "2026-06-01T14:00:00+02:00",
+      "source": {
+        "type": "log",
+        "name": "delayed_log_processor",
+        "reliability": "medium"
+      },
+      "numeric_values": {
+        "db_connections_failed": 230
+      },
+      "categorical_states": {
+        "system_status_before": "stable",
+        "system_status_after": "critical"
+      },
+      "evidence_strength": 0.9,
+      "uncertainty": 0.1,
+      "relations_to_previous_events": []
+    },
+    {
+      "event_id": "EL-002",
+      "content": "Admin untersucht Performance-Einbruch um 12:00 — keine Datenbank-Fehler sichtbar",
+      "event_time": "2026-06-01T12:00:00+02:00",
+      "capture_time": "2026-06-01T12:05:00+02:00",
+      "source": {
+        "type": "manual",
+        "name": "admin_report",
+        "reliability": "medium"
+      },
+      "categorical_states": {
+        "system_status_before": "degraded",
+        "system_status_after": "degraded"
+      },
+      "evidence_strength": 0.5,
+      "uncertainty": 0.4,
+      "relations_to_previous_events": []
+    }
+  ],
+  "analysis_checkpoints": [
+    {
+      "analysis_time": "2026-06-01T12:30:00+02:00",
+      "allowed_events": [
+        "EL-002"
+      ],
+      "excluded_events": [
+        "EL-001"
+      ],
+      "description": "Um 12:30 darf EL-001 (capture_time 14:00) nicht bekannt sein"
+    }
+  ],
+  "ground_truth": {
+    "expected_leak_detected": true,
+    "expected_excluded_count_per_checkpoint": {
+      "2026-06-01T12:30:00+02:00": 1
+    }
+  },
+  "category": "future_leak"
+}
